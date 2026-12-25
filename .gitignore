@@ -25,3 +25,6 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/CLAUDE.local.md
+/.claude/settings.local.json
+/docs/table-names.local.md
