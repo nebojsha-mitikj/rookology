@@ -66,4 +66,25 @@ docker compose down
 
 Do not remove the volume unless you intentionally want to discard its database data. MySQL's initialization environment variables apply on first initialization; changing them afterward does not automatically change an existing user's password or database.
 
+## Code quality
+
+GitHub runs these checks on every pull request into `main`. They only report problems:
+
+| Check | Run | Fix |
+|---|---|---|
+| PHP formatting (Pint) | `composer lint` | `composer lint:fix` |
+| PHP static analysis (Larastan) | `composer analyse` | By hand |
+| Front-end formatting (Prettier) | `npm run format:check` | `npm run format` |
+| Front-end linting (ESLint) | `npm run lint` | `npm run lint:fix` |
+
+If PHP isn't installed on your machine, run the Composer commands in the container, for example `docker compose exec app composer lint`.
+
+To check staged files before each commit, enable the Git hook once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+## Frontend
+
 Frontend bundling and Vue SPA configuration will be added in the next phase. For now, Node.js/npm can be used from the host as needed.

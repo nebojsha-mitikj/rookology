@@ -53,6 +53,8 @@ never edit inside it, and never write its tag name up here: Boost would overwrit
 
 - Changed behaviour has a feature test, a unit test or both, and the tests you ran pass.
 - UI changes are checked in a real browser at mobile and desktop widths, with no console errors.
+- These pass: `composer lint`, `composer analyse`, `npm run lint` and `npm run format:check`.
+  `./check.sh` covers all four plus the tests, and fixes formatting and lint problems on disk.
 - PHP is formatted with Pint, and new tables follow the `data-model` skill.
 - Commit messages use `[branch_name] Short git message`, with no `feat:`-style prefix.
 

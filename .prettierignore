@@ -1,0 +1,8 @@
+# Ignore everything except the front-end files listed here.
+/*
+!/resources
+/resources/*
+!/resources/js
+!/resources/css
+!/eslint.config.js
+!/vite.config.js

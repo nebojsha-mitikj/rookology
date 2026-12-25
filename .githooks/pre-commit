@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+#
+# Checks staged files with Pint, Prettier and ESLint. It only reports problems:
+# it never fixes or stages anything.
+#
+# Enable it once per clone: git config core.hooksPath .githooks
+
+failed=0
+php_files=()
+frontend_files=()
+script_files=()
+
+while IFS= read -r -d '' file; do
+    # Staged, but since deleted from disk: there is nothing to read.
+    [ -f "$file" ] || continue
+
+    case "$file" in
+        *.blade.php) continue ;;
+        *.php) php_files+=("$file") ;;
+        *.js | *.ts | *.vue)
+            frontend_files+=("$file")
+            script_files+=("$file")
+            ;;
+        *.css) frontend_files+=("$file") ;;
+        *) continue ;;
+    esac
+
+    if ! git diff --quiet -- "$file"; then
+        echo "Note: $file also has unstaged changes. The version on disk is checked."
+    fi
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if [ ${#php_files[@]} -gt 0 ]; then
+    if command -v php > /dev/null && [ -f vendor/bin/pint ]; then
+        if ! php vendor/bin/pint --test "${php_files[@]}"; then
+            echo "Pint found problems. Fix them with: composer lint:fix"
+            failed=1
+        fi
+    else
+        echo "Warning: skipped Pint because PHP or vendor/ is missing."
+    fi
+fi
+
+if [ ${#frontend_files[@]} -gt 0 ]; then
+    if command -v node > /dev/null && [ -f node_modules/.bin/prettier ] && [ -f node_modules/.bin/eslint ]; then
+        if ! node_modules/.bin/prettier --check "${frontend_files[@]}"; then
+            echo "Prettier found problems. Fix them with: npm run format"
+            failed=1
+        fi
+
+        if [ ${#script_files[@]} -gt 0 ] &&
+            ! node_modules/.bin/eslint --max-warnings 0 --no-warn-ignored "${script_files[@]}"; then
+            echo "ESLint found problems. Fix what it can with: npm run lint:fix"
+            failed=1
+        fi
+    else
+        echo "Warning: skipped Prettier and ESLint because Node or node_modules/ is missing."
+    fi
+fi
+
+if [ "$failed" -ne 0 ]; then
+    echo "Commit stopped. Fix the problems above, stage the files and try again."
+fi
+
+exit "$failed"
