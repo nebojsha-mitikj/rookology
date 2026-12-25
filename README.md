@@ -1,3 +1,67 @@
+# Rookology
+
+A free, open-source chess learning platform featuring interactive training, structured courses, daily goals, and leaderboards. Built with Laravel and Vue 3 as a modern rebuild of labchess.
+
+## Local development with Docker
+
+The development environment uses PHP 8.5 and MySQL 8.4. Docker Engine with the Docker Compose v2 plugin is required. The PHP image is development-only; do not expose the Artisan development server publicly.
+
+From the repository root, create a local environment file only if you do not already have one:
+
+```bash
+cp -n .env.example .env
+```
+
+If you already had an environment file, keep its existing application key and set the database values to match the **Docker Compose development database** section in `.env.example`. In particular, Laravel uses `DB_HOST=mysql` and `DB_PORT=3306` inside the Compose network. Use a development-only database password; never use production credentials.
+
+On Linux, export your local user/group IDs before building (so generated files are owned by you):
+
+```bash
+export APP_UID="$(id -u)" APP_GID="$(id -g)"
+docker compose build app
+docker compose run --rm --no-deps app composer install --no-interaction --prefer-dist
+```
+
+If `APP_KEY` is empty on your first setup, generate one:
+
+```bash
+docker compose run --rm --no-deps app php artisan key:generate
+```
+
+Start MySQL, wait for its health check, apply all pending migrations, and start the application:
+
+```bash
+docker compose up -d --wait mysql
+docker compose run --rm app php artisan migrate
+docker compose up -d --wait
+```
+
+- Laravel: http://localhost:8000 (health: `/up`). Set `APP_PORT` and update `APP_URL` in `.env` if the default port is in use.
+- MySQL from DataGrip: host `127.0.0.1`, port `3307` (or `DB_FORWARD_PORT`), database, username and password from `.env`.
+- MySQL from a container: host `mysql`, port `3306`.
+
+Both ports are bound to the loopback address. The initial MySQL root password is randomly generated; use the non-root application user for normal development.
+
+Run the existing Pest test suite inside the PHP container:
+
+```bash
+docker compose run --rm app composer test
+```
+
+The existing PHPUnit configuration uses SQLite in memory for fast isolated tests. The Docker verification workflow separately runs actual Laravel migrations against MySQL, checks the HTTP health endpoint and confirms that the migration history survives container recreation.
+
+MySQL data is stored in the named `mysql-data` volume. To stop the environment without losing data:
+
+```bash
+docker compose down
+```
+
+Do not remove the volume unless you intentionally want to discard its database data. MySQL's initialization environment variables apply on first initialization; changing them afterward does not automatically change an existing user's password or database.
+
+Frontend bundling and Vue SPA configuration will be added in the next phase. For now, Node.js/npm can be used from the host as needed.
+
+---
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
