@@ -89,6 +89,5 @@ Freeze time. Always cover:
 - lowering the goal below, and exactly to, today's XP; raising it after the goal was reached
 - two simultaneous requests for the same item
 
-The simultaneous test must run on MySQL with two real connections and committed data. SQLite ignores
-row locks, so a pass there proves nothing. The default test run uses in-memory SQLite: skip the test
-there, and make sure it runs on MySQL.
+The simultaneous test needs two real connections and committed data. `RefreshDatabase` wraps each
+test in a transaction that other connections can't see, so use `DatabaseTruncation` for that test.

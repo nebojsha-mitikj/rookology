@@ -16,7 +16,7 @@ description: Database and Eloquent conventions for Rookology, and how LabChess t
 - Hex colours are `char(7)`. Money, if it ever exists, is integer minor units.
 - Expose `uuid` publicly and keep `id` internal. `uuid` is never null.
 - Every foreign key states its delete rule. Rows owned by a user cascade.
-- MySQL 8.4 is the target. If a feature behaves differently in SQLite, test it on MySQL.
+- MySQL 8.4 is the only database, for the app and for tests. Don't add SQLite workarounds.
 
 ## Creating a user
 

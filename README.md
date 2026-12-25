@@ -42,13 +42,21 @@ docker compose up -d --wait
 
 Both ports are bound to the loopback address. The initial MySQL root password is randomly generated; use the non-root application user for normal development.
 
-Run the existing Pest test suite inside the PHP container:
+Run the Pest tests inside the PHP container:
 
 ```bash
 docker compose run --rm app composer test
 ```
 
-The existing PHPUnit configuration uses SQLite in memory for fast isolated tests. The Docker verification workflow separately runs actual Laravel migrations against MySQL, checks the HTTP health endpoint and confirms that the migration history survives container recreation.
+Tests run on MySQL in their own `rookology_testing` database, because they wipe the database they use. It is created when the MySQL volume is first created. If your volume is older, recreate it. **This deletes your local database:**
+
+```bash
+docker compose down -v
+docker compose up -d --wait
+docker compose exec app php artisan migrate
+```
+
+The Docker verification workflow also runs the migrations, checks the HTTP health endpoint and confirms that the migration history survives container recreation.
 
 MySQL data is stored in the named `mysql-data` volume. To stop the environment without losing data:
 

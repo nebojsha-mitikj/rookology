@@ -40,9 +40,18 @@ never edit inside it, and never write its tag name up here: Boost would overwrit
 - Shared state goes in Pinia. HTTP calls go through one typed API layer, never axios in components.
 - Lazy-load route components.
 
+## Tests
+
+- Write both kinds. Unit tests (`tests/Unit`) cover pure logic, such as streak and date rules, with
+  no database or HTTP. Feature tests (`tests/Feature`) cover endpoints, Actions that write data,
+  validation and authorization.
+- Test the main path, the failure cases and the edge cases, not framework behaviour.
+- Tests run on MySQL in the `rookology_testing` database, never the development one. Run them in
+  Docker: `docker compose exec app php artisan test --compact`.
+
 ## Done means
 
-- Changed behaviour has a test, and the tests you ran pass.
+- Changed behaviour has a feature test, a unit test or both, and the tests you ran pass.
 - PHP is formatted with Pint, and new tables follow the `data-model` skill.
 - Commit messages use `[branch_name] Short git message`, with no `feat:`-style prefix.
 
