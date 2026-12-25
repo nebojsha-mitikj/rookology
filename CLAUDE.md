@@ -1,3 +1,61 @@
+# Rookology
+
+"The science of better chess." An open-source chess-learning app: courses, endgame trainer,
+leaderboards and daily XP goals. It is a from-scratch rebuild of an older app, LabChess.
+
+These rules win over the Laravel Boost guidelines below. Boost regenerates its own tagged block, so
+never edit inside it, and never write its tag name up here: Boost would overwrite this section.
+
+## Always
+
+- This repo is public. Never commit passwords, keys, personal data or local machine paths.
+- LabChess is reference only: never edit it or copy its code as is. Keep the product intent, not
+  the implementation. Its location, if you have it, is in the untracked `CLAUDE.local.md`.
+- Everything is free. No subscriptions, premium flags or locked content.
+- Don't invent features, statistics or testimonials.
+- Check that asset licences allow public redistribution before adding pieces, sounds, fonts or images.
+
+## Stack
+
+- Laravel REST API + Vue 3 + TypeScript SPA in one repo. Vue Router, Pinia, Tailwind v4, shadcn-vue.
+- MySQL 8.4. Sanctum cookie sessions + Fortify. chess.js for rules, Stockfish WASM in the browser.
+- Not all of this is installed yet. Check `composer.json` and `package.json`, and ask before
+  adding a package.
+- Avoid: Inertia, Livewire, Passport, Cashier, chessground, microservices, server-side engines.
+
+## Backend
+
+- Controllers stay thin: Form Request → Action → API Resource. Policies handle authorization.
+- Business logic lives in `app/Actions`. Also use `app/Enums` (backed enums), `app/DTOs`
+  (readonly) and `app/Exceptions` (domain errors, not `abort()` or a bare `\Exception`).
+- Models never call `Auth::`. Pass the user in.
+- Wrap multi-row writes in `DB::transaction()`. Lock rows where requests can race.
+- Call `env()` only in `config/`.
+- Store file keys, not URLs. Build URLs with `Storage`.
+- API routes are unversioned; the SPA is the only client.
+
+## Frontend
+
+- `<script setup lang="ts">` and typed composables. No mixins, event bus or direct DOM changes.
+- Shared state goes in Pinia. HTTP calls go through one typed API layer, never axios in components.
+- Lazy-load route components.
+
+## Done means
+
+- Changed behaviour has a test, and the tests you ran pass.
+- PHP is formatted with Pint, and new tables follow the `data-model` skill.
+- Commit messages use `[branch_name] Short git message`, with no `feat:`-style prefix.
+
+## Skills
+
+Load the matching skill before starting:
+
+- `chess-board`: board, pieces, arrows, premoves, engine
+- `design-system`: any UI, styling or user-facing copy
+- `lesson-content`: courses, lectures, steps, blocks, importing legacy content
+- `xp-streaks`: XP, daily goals, streaks, timezones, leaderboards, medals
+- `data-model`: migrations, models, factories, seeders
+
 <laravel-boost-guidelines>
 === foundation rules ===
 
@@ -64,10 +122,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 3. Combine words and phrases for mixed queries: `middleware "rate limit"`.
 4. Use multiple queries for OR logic: `queries=["authentication", "middleware"]`.
 
-## Project Rules
-
-- This project contains committed, area-grouped rules in `.ai/rules` when that directory exists, including path-scoped framework guidelines under `.ai/rules/boost`. Before you enter plan mode or create/edit any file, you MUST first: open @.ai/rules/index.md (it maps file globs to rule files), read every rule file whose globs cover the path(s) in scope, and run `grep -rin 'keyword' .ai/rules` to catch what a path match alone misses. Do not write code until you have read and are following every matching rule. If `.ai/rules` does not exist, continue without it.
-
 ## Artisan
 
 - Run Artisan commands directly via the command line (e.g., `php artisan route:list`). Use `php artisan list` to discover available commands and `php artisan [command] --help` to check parameters.
@@ -90,13 +144,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Use TitleCase for Enum keys: `FavoritePerson`, `BestLake`, `Monthly`.
 - Prefer PHPDoc blocks over inline comments. Only add inline comments for exceptionally complex logic.
 - Use array shape type definitions in PHPDoc blocks.
-
-=== deployments rules ===
-
-# Deployment
-
-- Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
-- Activate the `deploying-to-cloud` skill whenever deploying to Laravel Cloud, configuring Cloud environments or resources, using the Cloud CLI, or troubleshooting Cloud deployments.
 
 === laravel/core rules ===
 
