@@ -52,6 +52,7 @@ never edit inside it, and never write its tag name up here: Boost would overwrit
 ## Done means
 
 - Changed behaviour has a feature test, a unit test or both, and the tests you ran pass.
+- UI changes are checked in a real browser at mobile and desktop widths, with no console errors.
 - PHP is formatted with Pint, and new tables follow the `data-model` skill.
 - Commit messages use `[branch_name] Short git message`, with no `feat:`-style prefix.
 
