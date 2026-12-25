@@ -60,6 +60,7 @@ never edit inside it, and never write its tag name up here: Boost would overwrit
 
 Load the matching skill before starting:
 
+- `code-patterns`: any Vue component, or Laravel controller, request, route or test
 - `chess-board`: board, pieces, arrows, premoves, engine
 - `design-system`: any UI, styling or user-facing copy
 - `lesson-content`: courses, lectures, steps, blocks, importing legacy content
