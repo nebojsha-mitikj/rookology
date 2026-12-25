@@ -20,6 +20,7 @@ run() {
 run "Pint" composer lint:fix
 run "ESLint" npm run lint:fix -- --max-warnings 0
 run "Prettier" npm run format
+run "Type check" npm run type-check
 run "Larastan" composer analyse
 run "Tests" docker compose exec app php artisan test --compact
 

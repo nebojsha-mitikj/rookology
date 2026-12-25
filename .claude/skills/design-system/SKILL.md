@@ -98,7 +98,8 @@ Use shadcn-vue components styled with these tokens before writing your own.
 ## Brand and copy
 
 - Write "Rookology" in text. The wordmark is lowercase Geist semibold.
-- The mark is an original geometric rook. The Unicode rook is only a placeholder.
+- The mark is LabChess's rook in Deep Teal: `components/shared/AppLogo.vue`. Its shape is Font
+  Awesome Free's `chess-rook` (CC BY 4.0), so keep the credit in the README and `favicon.svg`.
 - Copy is concise, encouraging and intelligent. No hype or childish gamification.
 
 ## Accessibility

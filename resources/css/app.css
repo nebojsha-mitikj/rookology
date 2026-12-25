@@ -1,11 +1,100 @@
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+:root {
+    color-scheme: light;
 
-@theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+    --background: #ffffff;
+    --foreground: #192522;
+    --card: #ffffff;
+    --card-foreground: #192522;
+    --popover: #ffffff;
+    --popover-foreground: #192522;
+    --primary: #1b6b5c;
+    --primary-foreground: #ffffff;
+    --primary-hover: #14574a;
+    --secondary: #f6f8f7;
+    --secondary-foreground: #192522;
+    --muted: #f6f8f7;
+    --muted-foreground: #66736e;
+    --accent: #e8f3ef;
+    --accent-foreground: #1b6b5c;
+    --border: #e3e8e5;
+    --input: #84918c;
+    --ring: #1b6b5c;
+    --success: #2e7d32;
+    --success-foreground: #ffffff;
+    --success-background: #eaf5ea;
+    --destructive: #a23a3a;
+    --destructive-foreground: #ffffff;
+    --destructive-background: #fceeee;
+    --warning: #80531f;
+    --warning-background: #fff4e0;
+
+    --board-light: #eaf1ed;
+    --board-dark: #89a89c;
+    --board-highlight: #c8e5b5;
+    --annotation-yellow: #efb701;
+    --annotation-orange: #f46120;
+    --annotation-blue: #3d96f2;
+    --annotation-engine: #484848;
+
+    --radius: 0.5rem;
+}
+
+@theme inline {
+    --font-sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary-hover: var(--primary-hover);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-success-background: var(--success-background);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-destructive-background: var(--destructive-background);
+    --color-warning: var(--warning);
+    --color-warning-background: var(--warning-background);
+    --color-board-light: var(--board-light);
+    --color-board-dark: var(--board-dark);
+    --color-board-highlight: var(--board-highlight);
+    --color-annotation-yellow: var(--annotation-yellow);
+    --color-annotation-orange: var(--annotation-orange);
+    --color-annotation-blue: var(--annotation-blue);
+    --color-annotation-engine: var(--annotation-engine);
+
+    --radius-sm: calc(var(--radius) - 2px);
+    --radius-md: var(--radius);
+    --radius-lg: calc(var(--radius) + 4px);
+}
+
+@layer base {
+    *,
+    ::before,
+    ::after {
+        @apply border-border;
+    }
+
+    body {
+        @apply bg-background text-foreground antialiased;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-ring;
+    }
 }

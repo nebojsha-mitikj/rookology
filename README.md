@@ -36,6 +36,13 @@ docker compose run --rm app php artisan migrate
 docker compose up -d --wait
 ```
 
+Build the front end once on your own machine with Node.js 24. Pages return an error until this is done:
+
+```bash
+npm ci
+npm run build
+```
+
 - Laravel: http://localhost:8000 (health: `/up`). Set `APP_PORT` and update `APP_URL` in `.env` if the default port is in use.
 - MySQL from DataGrip: host `127.0.0.1`, port `3307` (or `DB_FORWARD_PORT`), database, username and password from `.env`.
 - MySQL from a container: host `mysql`, port `3306`.
@@ -76,6 +83,7 @@ GitHub runs these checks on every pull request into `main`. They only report pro
 | PHP static analysis (Larastan) | `composer analyse` | By hand |
 | Front-end formatting (Prettier) | `npm run format:check` | `npm run format` |
 | Front-end linting (ESLint) | `npm run lint` | `npm run lint:fix` |
+| Front-end types (vue-tsc) | `npm run type-check` | By hand |
 
 If PHP isn't installed on your machine, run the Composer commands in the container, for example `docker compose exec app composer lint`.
 
@@ -87,4 +95,15 @@ git config core.hooksPath .githooks
 
 ## Frontend
 
-Frontend bundling and Vue SPA configuration will be added in the next phase. For now, Node.js/npm can be used from the host as needed.
+The Vue 3 + TypeScript app lives in `resources/js`. Laravel serves it for every page. While working on it, keep this running to see changes live:
+
+```bash
+npm run dev
+```
+
+Open the Laravel address above, not the Vite one.
+
+## Credits
+
+- The rook in the logo is the `chess-rook` icon from [Font Awesome Free](https://fontawesome.com), recoloured, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- The typeface is [Geist](https://github.com/vercel/geist-font), under the [SIL Open Font License 1.1](resources/fonts/geist/OFL.txt).

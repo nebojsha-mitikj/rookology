@@ -58,3 +58,11 @@ jobs:
       - name: Lint with ESLint
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run lint
+
+      - name: Check types with vue-tsc
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run type-check
+
+      - name: Build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run build
