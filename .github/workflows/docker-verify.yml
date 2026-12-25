@@ -1,0 +1,68 @@
+name: Docker verification
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Prepare development environment
+        run: |
+          cp .env.example .env
+          echo "APP_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "APP_GID=$(id -g)" >> "$GITHUB_ENV"
+
+      - name: Validate Compose and build PHP image
+        run: |
+          docker compose config --quiet
+          docker compose build app
+          docker compose run --rm --no-deps app php --version
+
+      - name: Install locked dependencies
+        run: |
+          docker compose run --rm --no-deps app composer install --no-interaction --prefer-dist
+          docker compose run --rm --no-deps app composer check-platform-reqs
+          docker compose run --rm --no-deps app php artisan key:generate --no-interaction
+
+      - name: Start MySQL and run migrations
+        run: |
+          docker compose up -d --wait --wait-timeout 180 mysql
+          docker compose run --rm app php artisan migrate --no-interaction
+          docker compose run --rm app php artisan migrate:status
+
+      - name: Run Pest tests
+        run: docker compose run --rm app composer test
+
+      - name: Verify application and database persistence
+        run: |
+          docker compose up -d --wait --wait-timeout 180
+          curl --fail --silent --show-error http://127.0.0.1:8000/up
+          migration_count() {
+            docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql --protocol=TCP --host=127.0.0.1 --user="$MYSQL_USER" --database="$MYSQL_DATABASE" -Nse "SELECT COUNT(*) FROM migrations"'
+          }
+          before="$(migration_count)"
+          test "$before" -gt 0
+          docker compose down
+          docker compose up -d --wait --wait-timeout 180 mysql
+          after="$(migration_count)"
+          test "$before" = "$after"
+
+      - name: Show container status
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs app
+
+      - name: Stop disposable containers
+        if: always()
+        run: docker compose down --volumes --remove-orphans
