@@ -84,6 +84,11 @@
 }
 
 @layer base {
+    html {
+        /* Keeps focused elements clear of the sticky header. */
+        scroll-padding-top: 5rem;
+    }
+
     *,
     ::before,
     ::after {

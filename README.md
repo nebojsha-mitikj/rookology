@@ -106,4 +106,5 @@ Open the Laravel address above, not the Vite one.
 ## Credits
 
 - The rook in the logo is the `chess-rook` icon from [Font Awesome Free](https://fontawesome.com), recoloured, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- The chess pieces are by [Cburnett](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard_transparent), under a [BSD licence](resources/images/pieces/LICENSE.txt).
 - The typeface is [Geist](https://github.com/vercel/geist-font), under the [SIL Open Font License 1.1](resources/fonts/geist/OFL.txt).

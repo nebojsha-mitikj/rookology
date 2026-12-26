@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="description" content="A free, open-source app for learning chess.">
+        <meta name="description" content="Improve your chess endgames step by step. Learn each idea, then practise it against a chess engine until it sticks.">
 
         <title>{{ config('app.name') }}</title>
 
