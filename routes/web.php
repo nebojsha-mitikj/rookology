@@ -1,9 +1,18 @@
 <?php
 
+use App\Http\Controllers\GoogleAuthController;
 use Illuminate\Support\Facades\Route;
 
+Route::middleware(['guest', 'throttle:auth'])->controller(GoogleAuthController::class)->group(function () {
+    Route::get('/auth/google', 'redirect');
+    Route::get('/auth/google/callback', 'callback');
+    Route::get('/register/google', 'chooseUsername')->name('register.google');
+    Route::post('/auth/google/register', 'register');
+    Route::delete('/auth/google/register', 'cancelRegistration');
+});
+
 /*
- * Every page is drawn by the Vue app. These two have names because Laravel looks them up: "login" to
+ * Every other page is drawn by the Vue app. These two have names because Laravel looks them up: "login" to
  * redirect guests, and "password.reset" for the link in the password reset email.
  */
 Route::view('/login', 'app')->name('login');

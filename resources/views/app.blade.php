@@ -13,6 +13,12 @@
         @vite(['resources/css/app.css', 'resources/js/app.ts'])
     </head>
     <body>
+        {{-- Read by lib/pageData.ts, so that the first page is drawn for the right visitor.
+             Not @json: with an array written here, it leaves out the HTML-safe escaping. --}}
+        <script id="page-data" type="application/json">{!! Illuminate\Support\Js::encode([
+            'user' => auth()->user()?->toResource(),
+            'google_login' => filled(config('services.google.client_id')) && filled(config('services.google.client_secret')),
+        ]) !!}</script>
         <div id="app"></div>
         <noscript>Rookology needs JavaScript to run.</noscript>
     </body>

@@ -42,7 +42,7 @@ jobs:
           docker compose run --rm app php artisan migrate --no-interaction
           docker compose run --rm app php artisan migrate:status
 
-      - name: Run Pest tests
+      - name: Run tests
         run: docker compose run --rm app composer test
 
       - name: Verify application and database persistence

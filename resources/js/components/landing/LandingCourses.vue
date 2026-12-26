@@ -63,7 +63,7 @@ const courses: { pieces: FenPiece[]; name: string; topics: string }[] = [
         <ul class="mt-8 grid gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
             <li v-for="course in courses" :key="course.name">
                 <RouterLink
-                    to="/login"
+                    :to="{ name: 'login' }"
                     class="flex h-full gap-4 rounded-md border p-4 transition-colors duration-150 hover:border-primary/50 sm:flex-col sm:items-center sm:gap-3 sm:p-5 sm:text-center"
                 >
                     <span class="-ml-1 flex w-10 shrink-0 sm:ml-0 sm:w-auto">

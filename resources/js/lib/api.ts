@@ -14,7 +14,16 @@ export class ApiError extends Error {
     }
 }
 
+const UNAUTHENTICATED = 401;
 const CSRF_TOKEN_EXPIRED = 419;
+const TOO_MANY_REQUESTS = 429;
+
+let handleUnauthenticated = () => {};
+
+/** Runs whenever the server says that nobody is logged in, such as after the session expired. */
+export function onUnauthenticated(handler: () => void) {
+    handleUnauthenticated = handler;
+}
 
 // Axios copies Laravel's XSRF-TOKEN cookie into a header on same-origin requests.
 const client = axios.create({ headers: { Accept: 'application/json' } });
@@ -23,7 +32,13 @@ async function send<T>(config: AxiosRequestConfig): Promise<T> {
     try {
         return (await client.request<T>(config)).data;
     } catch (error) {
-        throw toApiError(error);
+        const apiError = toApiError(error);
+
+        if (apiError.status === UNAUTHENTICATED) {
+            handleUnauthenticated();
+        }
+
+        throw apiError;
     }
 }
 
@@ -59,6 +74,13 @@ function toApiError(error: unknown): ApiError {
     }
 
     const { status, data } = error.response;
+
+    if (status === TOO_MANY_REQUESTS) {
+        return new ApiError(
+            'Too many attempts. Wait a minute and try again.',
+            status,
+        );
+    }
 
     return new ApiError(
         data?.message || 'Something went wrong. Please try again.',

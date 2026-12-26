@@ -99,6 +99,10 @@
         @apply bg-background text-foreground antialiased;
     }
 
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+
     :focus-visible {
         @apply outline-2 outline-offset-2 outline-ring;
     }

@@ -43,13 +43,14 @@ npm ci
 npm run build
 ```
 
+- Emails sent by the app: http://localhost:8025 (Mailpit, a local inbox)
 - Laravel: http://localhost:8000 (health: `/up`). Set `APP_PORT` and update `APP_URL` in `.env` if the default port is in use.
 - MySQL from DataGrip: host `127.0.0.1`, port `3307` (or `DB_FORWARD_PORT`), database, username and password from `.env`.
 - MySQL from a container: host `mysql`, port `3306`.
 
 Both ports are bound to the loopback address. The initial MySQL root password is randomly generated; use the non-root application user for normal development.
 
-Run the Pest tests inside the PHP container:
+Run the tests inside the PHP container:
 
 ```bash
 docker compose run --rm app composer test
@@ -106,5 +107,6 @@ Open the Laravel address above, not the Vite one.
 ## Credits
 
 - The rook in the logo is the `chess-rook` icon from [Font Awesome Free](https://fontawesome.com), recoloured, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- The eye icons in the password field are from [Lucide](https://lucide.dev), under the [ISC licence](https://lucide.dev/license).
 - The chess pieces are by [Cburnett](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard_transparent), under a [BSD licence](resources/images/pieces/LICENSE.txt).
 - The typeface is [Geist](https://github.com/vercel/geist-font), under the [SIL Open Font License 1.1](resources/fonts/geist/OFL.txt).

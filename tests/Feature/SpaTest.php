@@ -1,52 +1,129 @@
 <?php
 
+namespace Tests\Feature;
+
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
 
-test('pages are served by the Vue app', function (string $path) {
-    $this->get($path)->assertOk()->assertViewIs('app');
-})->with(['/', '/login', '/register', '/reset-password/some-token', '/some/page', '/apiary', '/profile/john.doe']);
+class SpaTest extends TestCase
+{
+    use RefreshDatabase;
 
-test('an unknown API address returns a JSON 404', function () {
-    $this->get('/api/missing')->assertNotFound()->assertHeader('Content-Type', 'application/json');
-});
+    #[DataProvider('pages')]
+    public function test_pages_are_served_by_the_vue_app(string $path): void
+    {
+        $this->get($path)->assertOk()->assertViewIs('app');
+    }
 
-test('a missing file returns a 404 instead of the page', function (string $path) {
-    $this->get($path)->assertNotFound();
-})->with(['/build/assets/missing', '/images/missing.png', '/sounds/missing.mp3', '/sanctum/missing']);
+    /**
+     * @return list<array{string}>
+     */
+    public static function pages(): array
+    {
+        return [
+            ['/'],
+            ['/login'],
+            ['/register'],
+            ['/reset-password/some-token'],
+            ['/some/page'],
+            ['/apiary'],
+            ['/profile/john.doe'],
+        ];
+    }
 
-test('a guest cannot read the current user', function () {
-    $this->getJson('/api/user')->assertUnauthorized();
-});
+    public function test_the_page_tells_the_vue_app_who_is_logged_in(): void
+    {
+        $user = User::factory()->create();
 
-test('the API accepts the login session', function () {
-    $user = User::factory()->create(['password' => 'a-long-password']);
-    $origin = ['Origin' => config('app.url')];
+        $this->get('/')->assertSee('"user":null', false);
+        $this->actingAs($user)->get('/')->assertSee('"username":"'.$user->username.'"', false);
+    }
 
-    $sessionCookie = $this->postJson('/login', ['email' => $user->email, 'password' => 'a-long-password'], $origin)
-        ->assertOk()
-        ->getCookie(config('session.cookie'));
+    public function test_user_data_in_the_page_cannot_break_the_html(): void
+    {
+        $user = User::factory()->create(['username' => '<!--<script>']);
 
-    // Forget the login held in memory, so that only the cookie can restore it.
-    $this->app['auth']->forgetGuards();
-    $this->app['session']->flush();
+        $this->actingAs($user)->get('/')
+            ->assertSee('"username":"\u003C!--\u003Cscript\u003E"', false)
+            ->assertDontSee('<!--<script>', false);
+    }
 
-    $this->getJson('/api/user', $origin)->assertUnauthorized();
-    $this->app['auth']->forgetGuards();
+    public function test_an_unknown_api_address_returns_a_json_404(): void
+    {
+        $this->get('/api/missing')->assertNotFound()->assertHeader('Content-Type', 'application/json');
+    }
 
-    $this->withCredentials()->withCookie($sessionCookie->getName(), $sessionCookie->getValue());
+    #[DataProvider('missingFiles')]
+    public function test_a_missing_file_returns_a_404_instead_of_the_page(string $path): void
+    {
+        $this->get($path)->assertNotFound();
+    }
 
-    $this->getJson('/api/user', $origin)->assertOk()->assertJsonPath('id', $user->id);
-});
+    /**
+     * @return list<array{string}>
+     */
+    public static function missingFiles(): array
+    {
+        return [
+            ['/build/assets/missing'],
+            ['/images/missing.png'],
+            ['/sounds/missing.mp3'],
+            ['/sanctum/missing'],
+        ];
+    }
 
-test('the password reset email links to the reset page', function () {
-    Notification::fake();
-    $user = User::factory()->create();
+    public function test_a_guest_cannot_read_the_current_user(): void
+    {
+        $this->getJson('/api/user')->assertUnauthorized();
+    }
 
-    $this->postJson('/forgot-password', ['email' => $user->email])->assertOk();
+    public function test_the_current_user_contains_no_internal_ids_or_secrets(): void
+    {
+        $user = User::factory()->withGoogle()->unverified()->create();
 
-    Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user) {
-        return str_contains($notification->toMail($user)->actionUrl, '/reset-password/'.$notification->token);
-    });
-});
+        $this->actingAs($user)->getJson('/api/user')->assertOk()->assertExactJson(['data' => [
+            'uuid' => $user->uuid,
+            'username' => $user->username,
+            'email' => $user->email,
+            'email_verified' => false,
+            'timezone' => 'UTC',
+        ]]);
+    }
+
+    public function test_the_api_accepts_the_login_session(): void
+    {
+        $user = User::factory()->create(['password' => 'A-long-passw0rd']);
+        $origin = ['Origin' => config('app.url')];
+
+        $sessionCookie = $this->postJson('/login', ['email' => $user->email, 'password' => 'A-long-passw0rd'], $origin)
+            ->assertOk()
+            ->getCookie(config('session.cookie'));
+
+        // Forget the login held in memory, so that only the cookie can restore it.
+        $this->app['auth']->forgetGuards();
+        $this->app['session']->flush();
+
+        $this->getJson('/api/user', $origin)->assertUnauthorized();
+        $this->app['auth']->forgetGuards();
+
+        $this->withCredentials()->withCookie($sessionCookie->getName(), $sessionCookie->getValue());
+
+        $this->getJson('/api/user', $origin)->assertOk()->assertJsonPath('data.uuid', $user->uuid);
+    }
+
+    public function test_the_password_reset_email_links_to_the_reset_page(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+
+        $this->postJson('/forgot-password', ['email' => $user->email])->assertOk();
+
+        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user) {
+            return str_contains($notification->toMail($user)->actionUrl, '/reset-password/'.$notification->token);
+        });
+    }
+}

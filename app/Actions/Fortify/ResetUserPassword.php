@@ -27,6 +27,8 @@ class ResetUserPassword implements ResetsUserPasswords
 
         $user->forceFill([
             'password' => Hash::make($input['password']),
+            // The link was sent to this address, so opening it proves the email.
+            'email_verified_at' => $user->email_verified_at ?? $user->freshTimestamp(),
         ])->save();
     }
 }

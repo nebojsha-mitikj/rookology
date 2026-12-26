@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { RouterLink, RouterView } from 'vue-router';
 import AppLogo from '@/components/shared/AppLogo.vue';
+import { useAuthStore } from '@/stores/auth';
+
+const auth = useAuthStore();
 </script>
 
 <template>
@@ -21,16 +24,17 @@ import AppLogo from '@/components/shared/AppLogo.vue';
                     class="flex items-center gap-1 text-sm font-medium whitespace-nowrap sm:gap-3 sm:text-base"
                 >
                     <RouterLink
-                        to="/login"
+                        v-if="!auth.user"
+                        :to="{ name: 'login' }"
                         class="flex h-10 items-center rounded-md px-2 transition-colors duration-150 hover:text-primary sm:px-3"
                     >
                         Log in
                     </RouterLink>
                     <RouterLink
-                        to="/register"
+                        :to="{ name: auth.user ? 'dashboard' : 'register' }"
                         class="flex h-10 items-center rounded-md border px-3 transition-colors duration-150 hover:bg-secondary sm:px-4"
                     >
-                        Register
+                        {{ auth.user ? 'Dashboard' : 'Register' }}
                     </RouterLink>
                 </nav>
             </div>
@@ -59,16 +63,17 @@ import AppLogo from '@/components/shared/AppLogo.vue';
                         GitHub
                     </a>
                     <RouterLink
-                        to="/login"
+                        v-if="!auth.user"
+                        :to="{ name: 'login' }"
                         class="flex h-10 items-center rounded-md px-2 hover:text-primary hover:underline sm:px-3"
                     >
                         Log in
                     </RouterLink>
                     <RouterLink
-                        to="/register"
+                        :to="{ name: auth.user ? 'dashboard' : 'register' }"
                         class="flex h-10 items-center rounded-md px-2 hover:text-primary hover:underline sm:px-3"
                     >
-                        Register
+                        {{ auth.user ? 'Dashboard' : 'Register' }}
                     </RouterLink>
                 </nav>
             </div>
